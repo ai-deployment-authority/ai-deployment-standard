@@ -1,0 +1,33 @@
+{
+  "dataset": "AI Search Visibility Benchmark (10-Site Snapshot)",
+  "version": "2026-12-20",
+  "captured_date": "2026-12-20",
+  "publisher": "AI Deployment Authority",
+  "author": "Troy Assoignon",
+  "methodology_url": "https://www.aideploymentauthority.org/briefings/ai-search-visibility-benchmark",
+  "tool_url": "https://www.aideploymentauthority.org/ai-visibility-audit",
+  "scale": {
+    "min": 0,
+    "max": 100,
+    "categories": [
+      "Search access",
+      "Page structure",
+      "Identity",
+      "Answer quality",
+      "Source evidence"
+    ]
+  },
+  "notes": "Read-only public HTML and response scan snapshot captured on 2026-12-20 with the AI Deployment Authority AI Search Visibility Audit tool. Measures observable on-site readiness signals only; does not claim live AI citation rankings.",
+  "results": [
+    { "rank": 1, "domain": "aideploymentauthority.org", "score": 100, "note": "Publisher baseline site" },
+    { "rank": 2, "domain": "zapier.com", "score": 90 },
+    { "rank": 3, "domain": "hubspot.com", "score": 88 },
+    { "rank": 4, "domain": "nerdwallet.com", "score": 87 },
+    { "rank": 5, "domain": "ahrefs.com", "score": 83 },
+    { "rank": 6, "domain": "karbonhq.com", "score": 82 },
+    { "rank": 7, "domain": "basecamp.com", "score": 77 },
+    { "rank": 8, "domain": "stripe.com", "score": 76 },
+    { "rank": 9, "domain": "shopify.com", "score": 75 },
+    { "rank": 10, "domain": "servicetitan.com", "score": 75 }
+  ]
+}

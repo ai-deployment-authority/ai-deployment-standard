@@ -1,0 +1,99 @@
+# AI Deployment Standard v1.0 - Human-in-the-Loop Approval Contract
+# Copy this file into your repository and replace placeholder values before go-live.
+# Reference: https://github.com/ai-deployment-authority/ai-deployment-standard
+
+standard_version: "1.0"
+
+workflow:
+  id: "wf-example-quote-follow-up"
+  name: "Estimate & Quote Follow-Up"
+  department: "Operations / Sales"
+  trigger: "New open estimate older than 48 hours without customer reply"
+  existing_system_of_record: "CRM / Field Service Platform"
+  deployment_window_days: 30
+
+owners:
+  business_owner: "Name / Role"
+  primary_reviewer: "Name / Role"
+  backup_reviewer: "Name / Role"
+  technical_owner: "Name / Role"
+
+baseline_gate_1:
+  sample_size_records: 25
+  sample_window: "YYYY-MM-DD to YYYY-MM-DD"
+  weekly_volume: 0
+  median_manual_minutes_per_record: 0
+  median_cycle_time_hours: 0
+  rework_or_error_rate_pct: 0
+  drop_off_rate_pct: 0
+  primary_success_metric: "Median manual touch time per record"
+  guardrail_metric: "Out-of-policy drafts reaching review queue (< 2%)"
+
+data_boundaries_gate_2:
+  account_ownership: "client_owned"
+  allowed_input_fields:
+    - "record_id"
+    - "customer_first_name"
+    - "estimate_date"
+    - "service_category"
+    - "last_interaction_summary"
+  excluded_fields:
+    - "payment_card_details"
+    - "government_id_numbers"
+    - "passwords_or_tokens"
+  providers:
+    - name: "LLM Provider Name"
+      tier: "Commercial API / Business Plan"
+      retention_policy_checked_date: "YYYY-MM-DD"
+      used_for_model_training: false # Verify current vendor terms before go-live
+      notes: "Document exact DPA or retention setting here."
+
+execution_boundaries_gate_3:
+  allowed_automated_actions:
+    - "summarize_record_history"
+    - "classify_missing_information"
+    - "create_source_linked_draft"
+    - "route_to_review_queue"
+  prohibited_without_human_approval:
+    - "send_external_email_or_sms"
+    - "modify_quote_price_or_terms"
+    - "issue_invoice_or_refund"
+    - "close_or_delete_customer_record"
+  escalation_rules:
+    - rule: "high_value_record"
+      condition: "estimate_value_usd >= 5000"
+      action: "route_to_business_owner"
+    - rule: "missing_required_context"
+      condition: "missing_fields_count > 0"
+      action: "hold_and_flag_missing_fields"
+    - rule: "negative_sentiment_or_complaint"
+      condition: "detected_complaint_or_legal_mention == true"
+      action: "immediate_manual_takeover"
+    - rule: "duplicate_or_conflicting_record"
+      condition: "open_records_for_account > 1"
+      action: "route_to_primary_reviewer"
+  require_source_links_in_draft: true
+  review_sla_business_hours: 4
+  after_hours_behavior: "queue_for_next_business_day"
+
+audit_log:
+  enabled: true
+  destination: "Existing CRM timeline or internal log store"
+  required_fields:
+    - "timestamp_utc"
+    - "workflow_id"
+    - "record_id"
+    - "model_identifier"
+    - "action_taken"
+    - "escalation_rule_triggered"
+    - "reviewer_decision" # approved | edited | rejected
+    - "override_reason_code"
+
+alerts_and_rollback_gate_4_5:
+  failure_alert_channel: "#ops-workflow-alerts or email"
+  consecutive_error_pause_threshold: 3
+  rollback_switch:
+    method: "Toggle workflow status to PAUSED in orchestrator"
+    manual_fallback_owner: "Name / Role"
+    expected_recovery_minutes: 5
+    last_tested_date: "YYYY-MM-DD"
